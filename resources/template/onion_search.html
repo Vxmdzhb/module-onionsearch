@@ -12,7 +12,7 @@
     .search-intro{font-style:italic;margin:4px 0 8px;}
     .search-form{border:1px solid var(--os-border);background:transparent;padding:8px;margin:8px 0;}
     .search-form p{margin:4px 0;}
-    .search-form input[type=text]{background:transparent;color:inherit;border:1px solid var(--os-border);padding:2px 4px;min-width:20em;}
+    .search-form input[type=text]{background:transparent;color:inherit;border:1px solid var(--os-border);padding:2px 4px;width:20em;max-width:100%;box-sizing:border-box;}
     .search-form button{background:transparent;color:inherit;border:1px solid var(--os-border);padding:2px 12px;cursor:pointer;}
     .search-form button:hover{text-decoration:underline;}
     .search-count{font-style:italic;margin:8px 0;}
@@ -31,6 +31,7 @@
     <p class="search-intro">{{lbl_intro}}</p>
 
     <form class="search-form" method="get" action="{{form_action}}">
+        {{#route_fields}}<input type="hidden" name="{{name}}" value="{{value}}">{{/route_fields}}
         {{&sid_input}}
         <p><label>{{lbl_query}} <input type="text" name="q" value="{{query}}" autocomplete="off"></label>
            <button type="submit">{{lbl_submit}}</button></p>
