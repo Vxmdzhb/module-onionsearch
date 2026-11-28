@@ -4,7 +4,8 @@
        currentColor borders, px spacing, no rem/em, no border-radius. The same
        two accents as the other search pages colour the RESULTS only: titles
        blue, addresses and facts green. */
-    #onion_search{--os-border:currentColor;--os-accent:#5b9bff;--os-url:#54b054;background:transparent;color:inherit;}
+    /* Accent colours mixed with the site's text colour, so they stay readable on light and dark site themes alike. */
+    #onion_search{--os-border:currentColor;--os-accent:color-mix(in srgb, #5b9bff 45%, currentColor);--os-url:color-mix(in srgb, #54b054 45%, currentColor);background:transparent;color:inherit;}
     #onion_search a{text-decoration:none;color:inherit;}
     #onion_search a:hover{text-decoration:underline;}
     .search-header{border-bottom:1px solid var(--os-border);margin-bottom:8px;padding-bottom:5px;}
