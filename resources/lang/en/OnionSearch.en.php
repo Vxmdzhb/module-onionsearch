@@ -14,7 +14,10 @@ return [
     'onionsearch.submit'       => 'Search',
     'onionsearch.no_results'   => 'No results found.',
     'onionsearch.unavailable'  => 'The search backend is currently unavailable. Please try again later.',
-    'onionsearch.result_count' => 'About {count} result(s)',
+    'onionsearch.result_count' => 'About {count} matching page(s)',
+    // The same page found under other .onion addresses, grouped under it.
+    'onionsearch.mirrors_one'  => 'Also at 1 other address',
+    'onionsearch.mirrors_many' => 'Also at {count} other addresses',
     'onionsearch.prev'         => 'Previous',
     'onionsearch.next'         => 'Next',
     'onionsearch.tab' => 'Onion',

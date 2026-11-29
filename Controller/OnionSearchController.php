@@ -86,14 +86,24 @@ final class OnionSearchController extends AbstractController
                         'href'    => $r['href'],
                         'host'    => $r['host'],
                         'snippet' => $r['snippet'],
+                        'mirrors' => $r['mirrors'],
+                        'has_mirrors' => $r['mirrors'] !== [],
+                        'mirrors_label' => $this->t->t(
+                            count($r['mirrors']) === 1 ? 'onionsearch.mirrors_one' : 'onionsearch.mirrors_many',
+                            ['count' => count($r['mirrors'])],
+                        ),
                     ];
                 }
-                $last = max(1, intdiv($total + $pageSize - 1, $pageSize));
                 if ($page > 1) {
                     $hasPrev = true;
                     $prevUrl = $this->urlGen->toPage($slug, ['q' => $q, 'pn' => $page - 1]);
                 }
-                if ($page < $last) {
+                // The engine says whether a next page has results; the total
+                // counts every address of a grouped page, so working it out
+                // from the total would offer empty pages. Older engines don't
+                // say, and the total is all there is.
+                $more = $resp['more'] ?? ($page < max(1, intdiv($total + $pageSize - 1, $pageSize)));
+                if ($more) {
                     $hasNext = true;
                     $nextUrl = $this->urlGen->toPage($slug, ['q' => $q, 'pn' => $page + 1]);
                 }

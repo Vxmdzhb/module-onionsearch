@@ -27,6 +27,13 @@ namespace AstrX\OnionSearch;
  *
  * This class has NO AstrX dependencies beyond {@see OnionSearchConfig}, so it
  * can be exercised in isolation (see tests/bridge_test.php).
+ *
+ * MIRRORS: the engine groups the same page found under several .onion
+ * addresses into one result and lists the other addresses as its `mirrors`.
+ * They are untrusted URLs like the rest, cleaned and reduced to safe hrefs.
+ *
+ * @phpstan-type Mirror array{url:string,href:string}
+ * @phpstan-type Result array{title:string,url:string,href:string,host:string,snippet:string,mirrors:list<Mirror>}
  */
 final class OnionSearchClient
 {
@@ -40,8 +47,12 @@ final class OnionSearchClient
      *   total: int,
      *   page: int,
      *   page_size: int,
-     *   results: list<array{title:string,url:string,href:string,host:string,snippet:string}>
+     *   more: bool|null,
+     *   results: list<Result>
      * }
+     *
+     * `more`: whether the next page has results, as the engine says, or null
+     * from an engine too old to say (the caller then works it out from total).
      */
     public function search(string $query, int $page): array
     {
@@ -64,6 +75,7 @@ final class OnionSearchClient
             'page'      => max(1, self::i($data['page'] ?? null, $page)),
             // onioncrawler's API paginates with `per_page`, not `page_size`.
             'page_size' => max(1, self::i($data['per_page'] ?? null, $this->config->perPage())),
+            'more'      => is_bool($data['more'] ?? null) ? $data['more'] : null,
             'results'   => $this->mapResults($data['results'] ?? null),
         ];
     }
@@ -77,7 +89,9 @@ final class OnionSearchClient
     {
         $url = $this->config->baseUrl()
             . '/api/search?q=' . rawurlencode($query)
-            . '&page=' . $page;
+            . '&page=' . $page
+            // Mirrors grouped (the engine's default, said for older engines).
+            . '&collapse=1';
 
         $context = stream_context_create(['http' => [
             'method'          => 'GET',
@@ -95,7 +109,7 @@ final class OnionSearchClient
     /**
      * Project the untrusted JSON `results` array onto the sanitised view model.
      *
-     * @return list<array{title:string,url:string,href:string,host:string,snippet:string}>
+     * @return list<Result>
      */
     private function mapResults(mixed $rows): array
     {
@@ -117,13 +131,41 @@ final class OnionSearchClient
                 // onioncrawler strips <mark> in its API already; we strip again
                 // defensively so untrusted content can never carry markup through.
                 'snippet' => self::cleanText(self::s($row['snippet'] ?? null)),
+                'mirrors' => self::mapMirrors($row['mirrors'] ?? null),
             ];
         }
         return $out;
     }
 
+    /** The most mirrors shown under one result. */
+    public const int MAX_MIRRORS = 50;
+
     /**
-     * @return array{ok:bool,total:int,page:int,page_size:int,results:list<array{title:string,url:string,href:string,host:string,snippet:string}>}
+     * The other addresses of a result, cleaned like its own URL.
+     *
+     * @return list<Mirror>
+     */
+    private static function mapMirrors(mixed $rows): array
+    {
+        if (!is_array($rows)) {
+            return [];
+        }
+        $out = [];
+        foreach ($rows as $row) {
+            $url = self::cleanText(self::s($row));
+            if ($url === '') {
+                continue;
+            }
+            $out[] = ['url' => $url, 'href' => self::safeHref($url)];
+            if (count($out) >= self::MAX_MIRRORS) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * @return array{ok:bool,total:int,page:int,page_size:int,results:list<Result>}
      */
     private function unavailable(int $page): array
     {
@@ -132,6 +174,7 @@ final class OnionSearchClient
             'total'     => 0,
             'page'      => $page,
             'page_size' => $this->config->perPage(),
+            'more'      => false,
             'results'   => [],
         ];
     }

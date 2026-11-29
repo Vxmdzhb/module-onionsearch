@@ -55,6 +55,7 @@ final class OnionSearchTab implements SearchTab
             );
         }
         $pages = max(1, intdiv($resp['total'] + max(1, $resp['page_size']) - 1, max(1, $resp['page_size'])));
-        return new SearchTabPage(true, $hits, $resp['total'], $resp['page'] < $pages, $more);
+        $next  = $resp['more'] ?? ($resp['page'] < $pages);
+        return new SearchTabPage(true, $hits, $resp['total'], $next, $more);
     }
 }

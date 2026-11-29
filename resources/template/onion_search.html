@@ -24,6 +24,10 @@
     #onion_search .search-result .search-title a{color:var(--os-accent);font-size:1.1em;}
     .search-result .search-snippet{display:block;margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word;}
     .search-result .search-meta{display:block;font-size:12px;color:var(--os-url);}
+    .search-result .search-mirrors{font-size:12px;margin:2px 0 0;}
+    .search-result .search-mirrors summary{cursor:pointer;}
+    .search-result .search-mirrors ul{margin:2px 0;padding-left:18px;}
+    #onion_search .search-result .search-mirrors a{color:var(--os-url);word-wrap:break-word;}
     .search-pager{margin:10px 0;display:flex;gap:14px;}
     #onion_search .search-pager a{border:1px solid var(--os-accent);color:var(--os-accent);padding:2px 10px;}
     </style>
@@ -51,6 +55,12 @@
                 <div class="search-title"><a href="{{href}}" rel="noopener noreferrer nofollow" target="_blank">{{title}}</a></div>
                 <span class="search-snippet">{{snippet}}</span>
                 <span class="search-meta">{{host}}</span>
+                {{#has_mirrors}}
+                <details class="search-mirrors">
+                    <summary>{{mirrors_label}}</summary>
+                    <ul>{{#mirrors}}<li><a href="{{href}}" rel="noopener noreferrer nofollow" target="_blank">{{url}}</a></li>{{/mirrors}}</ul>
+                </details>
+                {{/has_mirrors}}
             </div>
             {{/onion_results}}
             {{#has_results}}
