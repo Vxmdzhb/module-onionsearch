@@ -17,6 +17,12 @@ return [
     'onionsearch.result_count' => 'Circa {count} pagina/e trovata/e',
     'onionsearch.mirrors_one'  => 'Anche a 1 altro indirizzo',
     'onionsearch.mirrors_many' => 'Anche ad altri {count} indirizzi',
+    // Mirror sets: what an address is to the site's own /mirrors.txt.
+    'onionsearch.listed' => 'nella lista dei mirror del sito',
+    'onionsearch.clone_of' => 'Copia {site} ma non è nella lista dei mirror di quel sito: forse un clone di phishing. Controlla l\'indirizzo prima di accedere o pagare.',
+    'onionsearch.clones_one' => '1 copia a un indirizzo che il sito non elenca (possibile phishing)',
+    'onionsearch.clones_many' => '{count} copie a indirizzi che il sito non elenca (possibile phishing)',
+    'onionsearch.tab_clone' => 'Possibile clone',
     'onionsearch.prev'         => 'Precedente',
     'onionsearch.next'         => 'Successivo',
     'onionsearch.tab' => 'Onion',

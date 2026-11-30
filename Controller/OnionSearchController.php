@@ -92,6 +92,17 @@ final class OnionSearchController extends AbstractController
                             count($r['mirrors']) === 1 ? 'onionsearch.mirrors_one' : 'onionsearch.mirrors_many',
                             ['count' => count($r['mirrors'])],
                         ),
+                        // What the address is to the site's own mirror list.
+                        'is_listed' => in_array($r['status'], ['primary', 'mirror'], true),
+                        'listed_label' => $this->t->t('onionsearch.listed'),
+                        'is_clone' => $r['status'] === 'clone',
+                        'clone_label' => $this->t->t('onionsearch.clone_of', ['site' => $r['mirror_of'] !== '' ? $r['mirror_of'] : $r['host']]),
+                        'clones' => $r['clones'],
+                        'has_clones' => $r['clones'] !== [],
+                        'clones_label' => $this->t->t(
+                            count($r['clones']) === 1 ? 'onionsearch.clones_one' : 'onionsearch.clones_many',
+                            ['count' => count($r['clones'])],
+                        ),
                     ];
                 }
                 if ($page > 1) {

@@ -28,6 +28,11 @@
     .search-result .search-mirrors summary{cursor:pointer;}
     .search-result .search-mirrors ul{margin:2px 0;padding-left:18px;}
     #onion_search .search-result .search-mirrors a{color:var(--os-url);word-wrap:break-word;}
+    .search-result .search-listed{font-size:12px;color:var(--os-url);}
+    .search-result .search-clone{display:block;font-size:12px;font-weight:bold;margin:2px 0;}
+    .search-result .search-clones{font-size:12px;margin:2px 0 0;}
+    .search-result .search-clones summary{cursor:pointer;font-weight:bold;}
+    .search-result .search-clones ul{margin:2px 0;padding-left:18px;word-wrap:break-word;}
     .search-pager{margin:10px 0;display:flex;gap:14px;}
     #onion_search .search-pager a{border:1px solid var(--os-accent);color:var(--os-accent);padding:2px 10px;}
     </style>
@@ -54,13 +59,20 @@
                 <cite class="search-url">{{url}}</cite>
                 <div class="search-title"><a href="{{href}}" rel="noopener noreferrer nofollow" target="_blank">{{title}}</a></div>
                 <span class="search-snippet">{{snippet}}</span>
-                <span class="search-meta">{{host}}</span>
+                {{#is_clone}}<span class="search-clone">&#9888; {{clone_label}}</span>{{/is_clone}}
+                <span class="search-meta">{{host}}{{#is_listed}} · <span class="search-listed">&#10003; {{listed_label}}</span>{{/is_listed}}</span>
                 {{#has_mirrors}}
                 <details class="search-mirrors">
                     <summary>{{mirrors_label}}</summary>
                     <ul>{{#mirrors}}<li><a href="{{href}}" rel="noopener noreferrer nofollow" target="_blank">{{url}}</a></li>{{/mirrors}}</ul>
                 </details>
                 {{/has_mirrors}}
+                {{#has_clones}}
+                <details class="search-clones">
+                    <summary>&#9888; {{clones_label}}</summary>
+                    <ul>{{#clones}}<li>{{url}}</li>{{/clones}}</ul>
+                </details>
+                {{/has_clones}}
             </div>
             {{/onion_results}}
             {{#has_results}}

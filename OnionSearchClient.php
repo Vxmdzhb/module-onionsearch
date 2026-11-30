@@ -32,8 +32,17 @@ namespace AstrX\OnionSearch;
  * addresses into one result and lists the other addresses as its `mirrors`.
  * They are untrusted URLs like the rest, cleaned and reduced to safe hrefs.
  *
+ * MIRROR SETS: when the engine knows the site's own list of addresses
+ * (its /mirrors.txt), each result says what its address is to the site:
+ * `status` is `primary` or `mirror` (on the site's list), `clone` (copies the
+ * site without being on its list: possibly phishing), `unverified` (nobody
+ * publishes a list), or '' (no set). `mirror_of` is the site's main address
+ * when it isn't this one. `clones` are copies of the page on unlisted
+ * addresses; they carry no href, so the page never links to them.
+ *
  * @phpstan-type Mirror array{url:string,href:string}
- * @phpstan-type Result array{title:string,url:string,href:string,host:string,snippet:string,mirrors:list<Mirror>}
+ * @phpstan-type Clone array{url:string}
+ * @phpstan-type Result array{title:string,url:string,href:string,host:string,snippet:string,mirrors:list<Mirror>,status:string,mirror_of:string,clones:list<Clone>}
  */
 final class OnionSearchClient
 {
@@ -132,6 +141,9 @@ final class OnionSearchClient
                 // defensively so untrusted content can never carry markup through.
                 'snippet' => self::cleanText(self::s($row['snippet'] ?? null)),
                 'mirrors' => self::mapMirrors($row['mirrors'] ?? null),
+                'status'  => self::mirrorStatus($row['mirror_status'] ?? null),
+                'mirror_of' => self::onionHost(self::s($row['mirror_of'] ?? null)),
+                'clones'  => self::mapClones($row['clones'] ?? null),
             ];
         }
         return $out;
@@ -164,8 +176,37 @@ final class OnionSearchClient
         return $out;
     }
 
+    /** The statuses an address can have in its mirror set. */
+    public const array STATUSES = ['primary', 'mirror', 'clone', 'unverified'];
+
+    private static function mirrorStatus(mixed $v): string
+    {
+        return is_string($v) && in_array($v, self::STATUSES, true) ? $v : '';
+    }
+
+    /** A v3 onion address, or '' for anything else. */
+    private static function onionHost(string $v): string
+    {
+        $v = strtolower(trim($v));
+        return preg_match('/^[a-z2-7]{56}\.onion$/', $v) === 1 ? $v : '';
+    }
+
     /**
-     * @return array{ok:bool,total:int,page:int,page_size:int,results:list<Result>}
+     * The unlisted copies of a result: shown as text, never linked.
+     *
+     * @return list<Clone>
+     */
+    private static function mapClones(mixed $rows): array
+    {
+        $out = [];
+        foreach (self::mapMirrors($rows) as $m) {
+            $out[] = ['url' => $m['url']];
+        }
+        return $out;
+    }
+
+    /**
+     * @return array{ok:bool,total:int,page:int,page_size:int,more:bool|null,results:list<Result>}
      */
     private function unavailable(int $page): array
     {

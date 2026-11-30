@@ -18,6 +18,12 @@ return [
     // The same page found under other .onion addresses, grouped under it.
     'onionsearch.mirrors_one'  => 'Also at 1 other address',
     'onionsearch.mirrors_many' => 'Also at {count} other addresses',
+    // Mirror sets: what an address is to the site's own /mirrors.txt.
+    'onionsearch.listed' => 'on the site\'s own mirror list',
+    'onionsearch.clone_of' => 'Copies {site} but is not on that site\'s own mirror list: possibly a phishing clone. Check the address before you log in or pay.',
+    'onionsearch.clones_one' => '1 copy at an address the site does not list (possible phishing)',
+    'onionsearch.clones_many' => '{count} copies at addresses the site does not list (possible phishing)',
+    'onionsearch.tab_clone' => 'Possible clone',
     'onionsearch.prev'         => 'Previous',
     'onionsearch.next'         => 'Next',
     'onionsearch.tab' => 'Onion',

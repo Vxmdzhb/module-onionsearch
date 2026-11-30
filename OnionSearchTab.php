@@ -47,11 +47,29 @@ final class OnionSearchTab implements SearchTab
         }
         $hits = [];
         foreach ($resp['results'] as $r) {
+            $meta = [];
+            if ($r['mirrors'] !== []) {
+                $meta[] = $this->t->t(
+                    count($r['mirrors']) === 1 ? 'onionsearch.mirrors_one' : 'onionsearch.mirrors_many',
+                    ['count' => count($r['mirrors'])],
+                );
+            }
+            if ($r['clones'] !== []) {
+                $meta[] = $this->t->t(
+                    count($r['clones']) === 1 ? 'onionsearch.clones_one' : 'onionsearch.clones_many',
+                    ['count' => count($r['clones'])],
+                );
+            }
+            if ($r['status'] === 'clone') {
+                $meta[] = $this->t->t('onionsearch.clone_of', ['site' => $r['mirror_of'] !== '' ? $r['mirror_of'] : $r['host']]);
+            }
             $hits[] = new SearchHit(
                 title:      $r['title'] !== '' ? $r['title'] : $r['url'],
                 url:        $r['href'],
                 displayUrl: $r['url'],
                 snippet:    $r['snippet'],
+                meta:       $meta,
+                badge:      $r['status'] === 'clone' ? $this->t->t('onionsearch.tab_clone') : '',
             );
         }
         $pages = max(1, intdiv($resp['total'] + max(1, $resp['page_size']) - 1, max(1, $resp['page_size'])));
