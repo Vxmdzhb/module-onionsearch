@@ -14,6 +14,7 @@ use AstrX\Routing\UrlGenerator;
 use AstrX\Template\TemplateVars;
 use AstrX\Kernel\AbstractController;
 use AstrX\Page\PagePermission;
+use AstrX\Search\SearchSections;
 
 /**
  * Onion search — a no-JavaScript GET form that bridges to the standalone,
@@ -43,6 +44,7 @@ final class OnionSearchController extends AbstractController
         private readonly Translator             $t,
         private readonly UrlGenerator           $urlGen,
         private readonly OnionSearchClient      $client,
+        private readonly SearchSections $sections,
     ) {
         parent::__construct($collector);
     }
@@ -50,6 +52,10 @@ final class OnionSearchController extends AbstractController
     /** @return Result<mixed> */
     public function handle(): Result
     {
+        // Admin → Search can switch this section off.
+        if (!$this->sections->isOn('onion')) {
+            return $this->notFound();
+        }
         $this->t->load('OnionSearch');
 
         if ($this->gate->cannot(PagePermission::VIEW)) {
