@@ -44,6 +44,7 @@
         {{#route_fields}}<input type="hidden" name="{{name}}" value="{{value}}">{{/route_fields}}
         {{&sid_input}}
         <p><label>{{lbl_query}} <input type="text" name="q" value="{{query}}" autocomplete="off"></label>
+           <label>{{lbl_cat}} <select name="cat"><option value="">{{lbl_cat_any}}</option>{{#categories}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/categories}}</select></label>
            <button type="submit">{{lbl_submit}}</button></p>
     </form>
 
@@ -60,7 +61,7 @@
                 <div class="search-title"><a href="{{href}}" rel="noopener noreferrer nofollow" target="_blank">{{title}}</a></div>
                 <span class="search-snippet">{{snippet}}</span>
                 {{#is_clone}}<span class="search-clone">&#9888; {{clone_label}}</span>{{/is_clone}}
-                <span class="search-meta">{{host}}{{#is_listed}} · <span class="search-listed">&#10003; {{listed_label}}</span>{{/is_listed}}</span>
+                <span class="search-meta">{{#category}}[{{category}}] {{/category}}{{host}}{{#is_listed}} · <span class="search-listed">&#10003; {{listed_label}}</span>{{/is_listed}}</span>
                 {{#has_mirrors}}
                 <details class="search-mirrors">
                     <summary>{{mirrors_label}}</summary>

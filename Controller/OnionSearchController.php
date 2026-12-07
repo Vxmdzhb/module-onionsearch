@@ -63,6 +63,7 @@ final class OnionSearchController extends AbstractController
         }
 
         $q    = self::queryStr($this->request, 'q');
+        $cat  = OnionSearchClient::splitCategory('', self::queryStr($this->request, 'cat'))[1];
         $page = max(1, self::queryInt($this->request, 'pn', self::queryInt($this->request, 'page', 1)));
 
         $slug       = $this->t->t('WORDING_ONIONSEARCH');
@@ -78,7 +79,7 @@ final class OnionSearchController extends AbstractController
         $nextUrl     = '';
 
         if ($searched) {
-            $resp = $this->client->search($q, $page);
+            $resp = $this->client->search($q, $page, $cat);
             if ($resp['ok']) {
                 $total    = $resp['total'];
                 $page     = $resp['page'];
@@ -90,6 +91,7 @@ final class OnionSearchController extends AbstractController
                         'title'   => $r['title'] !== '' ? $r['title'] : $r['url'],
                         'url'     => $r['url'],
                         'href'    => $r['href'],
+                        'category' => $r['category'] !== '' ? $this->t->t('onionsearch.cat.' . $r['category']) : '',
                         'host'    => $r['host'],
                         'snippet' => $r['snippet'],
                         'mirrors' => $r['mirrors'],
@@ -113,7 +115,7 @@ final class OnionSearchController extends AbstractController
                 }
                 if ($page > 1) {
                     $hasPrev = true;
-                    $prevUrl = $this->urlGen->toPage($slug, ['q' => $q, 'pn' => $page - 1]);
+                    $prevUrl = $this->urlGen->toPage($slug, array_filter(['q' => $q, 'cat' => $cat, 'pn' => $page - 1]));
                 }
                 // The engine says whether a next page has results; the total
                 // counts every address of a grouped page, so working it out
@@ -122,7 +124,7 @@ final class OnionSearchController extends AbstractController
                 $more = $resp['more'] ?? ($page < max(1, intdiv($total + $pageSize - 1, $pageSize)));
                 if ($more) {
                     $hasNext = true;
-                    $nextUrl = $this->urlGen->toPage($slug, ['q' => $q, 'pn' => $page + 1]);
+                    $nextUrl = $this->urlGen->toPage($slug, array_filter(['q' => $q, 'cat' => $cat, 'pn' => $page + 1]));
                 }
             } else {
                 $unavailable = true;
@@ -135,6 +137,12 @@ final class OnionSearchController extends AbstractController
         // 'results' for the diagnostic message list and clobbers it in finalise().
         $this->ctx->set('form_action', $formAction);
         $this->ctx->setShared('query',               $q);
+        $this->ctx->setShared('category_filter',     $cat);
+        $kinds = [];
+        foreach (OnionSearchClient::CATEGORIES as $k) {
+            $kinds[] = ['value' => $k, 'label' => $this->t->t('onionsearch.cat.' . $k), 'selected' => $k === $cat];
+        }
+        $this->ctx->set('categories', $kinds);
         $this->ctx->setShared('searched',            $searched);
         $this->ctx->setShared('backend_unavailable', $unavailable);
         $this->ctx->setShared('onion_results',       $results);
@@ -159,6 +167,8 @@ final class OnionSearchController extends AbstractController
             'lbl_intro'       => 'onionsearch.intro',
             'lbl_query'       => 'onionsearch.query_label',
             'lbl_submit'      => 'onionsearch.submit',
+            'lbl_cat'         => 'onionsearch.cat_label',
+            'lbl_cat_any'     => 'onionsearch.cat_any',
             'lbl_no_results'  => 'onionsearch.no_results',
             'lbl_unavailable' => 'onionsearch.unavailable',
             'lbl_prev'        => 'onionsearch.prev',

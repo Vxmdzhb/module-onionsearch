@@ -42,7 +42,7 @@ namespace AstrX\OnionSearch;
  *
  * @phpstan-type Mirror array{url:string,href:string}
  * @phpstan-type Clone array{url:string}
- * @phpstan-type Result array{title:string,url:string,href:string,host:string,snippet:string,mirrors:list<Mirror>,status:string,mirror_of:string,clones:list<Clone>}
+ * @phpstan-type Result array{title:string,url:string,href:string,host:string,snippet:string,mirrors:list<Mirror>,status:string,mirror_of:string,clones:list<Clone>,category:string}
  */
 final class OnionSearchClient
 {
@@ -63,11 +63,12 @@ final class OnionSearchClient
      * `more`: whether the next page has results, as the engine says, or null
      * from an engine too old to say (the caller then works it out from total).
      */
-    public function search(string $query, int $page): array
+    public function search(string $query, int $page, string $category = ''): array
     {
         $page = max(1, $page);
+        [$query, $category] = self::splitCategory($query, $category);
 
-        $raw = $this->fetch($query, $page);
+        $raw = $this->fetch($query, $page, $category);
         if ($raw === null) {
             return $this->unavailable($page);
         }
@@ -94,11 +95,12 @@ final class OnionSearchClient
      * timeout. `@` suppression is deliberate: a connection-refused warning is
      * in AstrX's error mask and would be promoted to a 500 otherwise.
      */
-    private function fetch(string $query, int $page): ?string
+    private function fetch(string $query, int $page, string $category = ''): ?string
     {
         $url = $this->config->baseUrl()
             . '/api/search?q=' . rawurlencode($query)
             . '&page=' . $page
+            . ($category !== '' ? '&cat=' . $category : '')
             // Mirrors grouped (the engine's default, said for older engines).
             . '&collapse=1';
 
@@ -144,9 +146,28 @@ final class OnionSearchClient
                 'status'  => self::mirrorStatus($row['mirror_status'] ?? null),
                 'mirror_of' => self::onionHost(self::s($row['mirror_of'] ?? null)),
                 'clones'  => self::mapClones($row['clones'] ?? null),
+                'category' => in_array($c = self::s($row['category'] ?? null), self::CATEGORIES, true) ? $c : '',
             ];
         }
         return $out;
+    }
+
+    /** The kinds of site the engine tells apart (onioncrawler's category.rs). */
+    public const array CATEGORIES = ['forum', 'market', 'wiki', 'mail', 'search', 'blog', 'chat'];
+
+    /**
+     * A `cat:forum` word in the query becomes the kind filter (it wins over
+     * `$category`); an unknown kind is dropped.
+     *
+     * @return array{0:string, 1:string}
+     */
+    public static function splitCategory(string $query, string $category = ''): array
+    {
+        if (preg_match('/(?:^|\s)cat:([a-z]+)(?=\s|$)/i', $query, $m) === 1) {
+            $category = strtolower($m[1]);
+            $query = trim((string) preg_replace('/\s+/', ' ', str_replace($m[0], ' ', $query)));
+        }
+        return [$query, in_array($category, self::CATEGORIES, true) ? $category : ''];
     }
 
     /** The most mirrors shown under one result. */

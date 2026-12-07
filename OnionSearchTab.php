@@ -60,6 +60,9 @@ final class OnionSearchTab implements SearchTab
                     ['count' => count($r['clones'])],
                 );
             }
+            if ($r['category'] !== '') {
+                $meta[] = $this->t->t('onionsearch.cat.' . $r['category']);
+            }
             if ($r['status'] === 'clone') {
                 $meta[] = $this->t->t('onionsearch.clone_of', ['site' => $r['mirror_of'] !== '' ? $r['mirror_of'] : $r['host']]);
             }

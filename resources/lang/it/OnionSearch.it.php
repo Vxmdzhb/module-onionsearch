@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 return [
     'onionsearch.heading'      => 'Ricerca onion',
-    'onionsearch.intro'        => 'Cerca tra le pagine .onion indicizzate. I link ai risultati si aprono solo in un browser compatibile con Tor.',
+    'onionsearch.intro'        => 'Cerca tra le pagine .onion indicizzate. I link ai risultati si aprono solo in un browser compatibile con Tor. Per tenere un solo tipo di sito, sceglilo in Tipo, oppure aggiungi cat:forum (o market, wiki, mail, search, blog, chat) alla ricerca.',
     'onionsearch.query_label'  => 'Termini di ricerca',
     'onionsearch.submit'       => 'Cerca',
     'onionsearch.no_results'   => 'Nessun risultato trovato.',
@@ -26,4 +26,13 @@ return [
     'onionsearch.prev'         => 'Precedente',
     'onionsearch.next'         => 'Successivo',
     'onionsearch.tab' => 'Onion',
+    'onionsearch.cat_label' => 'Tipo',
+    'onionsearch.cat_any' => 'Qualsiasi',
+    'onionsearch.cat.forum' => 'Forum',
+    'onionsearch.cat.market' => 'Mercato',
+    'onionsearch.cat.wiki' => 'Wiki',
+    'onionsearch.cat.mail' => 'Posta',
+    'onionsearch.cat.search' => 'Motore di ricerca o elenco',
+    'onionsearch.cat.blog' => 'Blog',
+    'onionsearch.cat.chat' => 'Chat',
 ];

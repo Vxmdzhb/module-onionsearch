@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 return [
     'onionsearch.heading'      => 'Onion search',
-    'onionsearch.intro'        => 'Search the indexed .onion crawl. Result links only open in a Tor-capable browser.',
+    'onionsearch.intro'        => 'Search the indexed .onion crawl. Result links only open in a Tor-capable browser. To keep one kind of site, pick it under Kind, or add cat:forum (or market, wiki, mail, search, blog, chat) to the query.',
     'onionsearch.query_label'  => 'Search terms',
     'onionsearch.submit'       => 'Search',
     'onionsearch.no_results'   => 'No results found.',
@@ -27,4 +27,13 @@ return [
     'onionsearch.prev'         => 'Previous',
     'onionsearch.next'         => 'Next',
     'onionsearch.tab' => 'Onion',
+    'onionsearch.cat_label' => 'Kind',
+    'onionsearch.cat_any' => 'Any',
+    'onionsearch.cat.forum' => 'Forum',
+    'onionsearch.cat.market' => 'Market',
+    'onionsearch.cat.wiki' => 'Wiki',
+    'onionsearch.cat.mail' => 'Mail',
+    'onionsearch.cat.search' => 'Search engine or directory',
+    'onionsearch.cat.blog' => 'Blog',
+    'onionsearch.cat.chat' => 'Chat',
 ];
